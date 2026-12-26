@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mi closet</title>
+  <style>
+    body {
+      font-family: sans-serif;
+      background: #f3eef6;
+      color: #2a1e33;
+      text-align: center;
+      padding: 16px;
+    }
+    button {
+      font-size: 16px;
+      margin: 4px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 10px;
+      background: #7b2d5e;
+      color: white;
+    }
+  </style>
+</head>
+<body>
+  <h1>Mi closet</h1>
+
+  <button onclick="armar('Elegante')">Outfit elegante</button>
+  <button onclick="armar('Casual')">Outfit casual</button>
+  <button onclick="armar('Clasico')">Outfit clasico</button>
+  <button onclick="armar('Vintage')">Outfit vintage</button>
+  <div id="outfit"></div>
+
+  <h2>Agregar prenda</h2>
+    <select id="tipo">
+    <option>Blusa</option>
+    <option>Pantalon</option>
+    <option>Vestido</option>
+    <option>Zapatos</option>
+  </select>
+  <select id="estilo">
+    <option>Elegante</option>
+    <option>Casual</option>
+    <option>Clasico</option>
+    <option>Vintage</option>
+  </select>
+  <input type="file" accept="image/*" id="foto">
+  <div id="ropa"></div>
+
+  <script>
+    const foto = document.getElementById("foto");
+    const ropa = document.getElementById("ropa");
+        const prendas = JSON.parse(localStorage.getItem("closet")) || [];
+
+    function mostrar(prenda) {
+      const imagen = document.createElement("img");
+      imagen.src = prenda.imagen;
+      imagen.width = 150;
+      ropa.appendChild(imagen);
+    }
+
+    prendas.forEach(mostrar);
+
+    foto.addEventListener("change", async function () {
+      const original = await createImageBitmap(foto.files[0]);
+      const lienzo = document.createElement("canvas");
+      lienzo.width = 300;
+      lienzo.height = 300 * original.height / original.width;
+      lienzo.getContext("2d").drawImage(original, 0, 0, lienzo.width, lienzo.height);
+
+      const prenda = {
+        tipo: document.getElementById("tipo").value,
+        estilo: document.getElementById("estilo").value,
+        imagen: lienzo.toDataURL("image/jpeg", 0.7)
+      };
+      prendas.push(prenda);
+      localStorage.setItem("closet", JSON.stringify(prendas));
+      mostrar(prenda);
+      foto.value = "";
+    });
+
+    function armar(estilo) {
+      const outfit = document.getElementById("outfit");
+      outfit.innerHTML = "";
+
+            const hayVestido = prendas.some(function (p) {
+        return p.tipo === "Vestido" && p.estilo === estilo;
+      });
+
+      let tipos = ["Blusa", "Pantalon", "Zapatos"];
+      if (hayVestido && Math.random() < 0.5) {
+        tipos = ["Vestido", "Zapatos"];
+      }
+
+      tipos.forEach(function (tipo) {
+
+        if (opciones.length === 0) {
+          outfit.innerHTML += "<p>Falta: " + tipo + "</p>";
+        } else {
+          const azar = Math.floor(Math.random() * opciones.length);
+          outfit.innerHTML += '<img src="' + opciones[azar].imagen + '" width="150">';
+        }
+      });
+    }
+  </script>
+</body>
+</html>
